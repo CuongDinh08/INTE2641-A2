@@ -1,0 +1,52 @@
+{
+  "name": "assignment2",
+  "version": "1.0.0",
+  "description": "Assignment 2 of blochchain technology fundamental class",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "npx nodemon",
+    "build": "rimraf ./dist && tsc && tsc-alias",
+    "start": "node dist/mainWSGateway.js",
+    "lint": "rimraf ./dist && eslint .",
+    "lint:fix": "rimraf ./dist && eslint .",
+    "prettier": "prettier --check .",
+    "prettier:fix": "prettier --write .",
+    "buf:lint": "buf lint --config ./proto/buf.yaml",
+    "check": "npm run lint && npm run prettier",
+    "fix": "npm run lint:fix && npm run prettier:fix"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CuongDinh08/INTE2641-A2.git"
+  },
+  "author": "CuongDinh08",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/CuongDinh08/INTE2641-A2/issues"
+  },
+  "homepage": "https://github.com/CuongDinh08/INTE2641-A2#readme",
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@eslint/json": "^0.13.1",
+    "@eslint/markdown": "^7.1.0",
+    "@types/node": "^24.3.0",
+    "eslint": "^9.33.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "globals": "^16.3.0",
+    "jiti": "^2.5.1",
+    "nodemon": "^3.1.10",
+    "prettier": "^3.6.2",
+    "rimraf": "^6.0.1",
+    "tsc-alias": "^1.8.16",
+    "tsx": "^4.20.4",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.40.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "sqlite3": "^5.1.7",
+    "typeorm": "^0.3.26",
+    "uuid": "^11.1.0"
+  }
+}

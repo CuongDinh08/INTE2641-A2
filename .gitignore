@@ -1,0 +1,24 @@
+# System files
+*.pid
+**/nohup.out
+
+# Configuration files
+**/configs/enabled/
+**/configs/test/
+
+# Log files
+**/logs
+
+# Node modules
+**/node_modules
+
+# Package files
+**/package-lock.json
+**/pnpm-lock.yaml
+
+# Build files
+**/dist
+
+Blockchains Assignment 2.pdf
+.env
+database.sqlite3
