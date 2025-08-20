@@ -18,6 +18,9 @@ export default class WalletModel {
   @Column({ type: "real" })
   initialBalance: number; // Initial balance of the wallet
 
+  @Column({ type: "text", nullable: true, default: null })
+  walletName: string; // Name of the wallet for easier identification
+
   // ---------- Methods ----------
   private static createKeyPair() {
     return generateKeyPairSync("rsa", {

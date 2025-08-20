@@ -1,6 +1,7 @@
 import { DataSource } from "typeorm";
 import WalletModel from "../models/wallet";
 import BlockModel from "../models/block";
+import Authenticate from "../models/authenticate";
 
 /**
  * Singleton class to manage the database connection.
@@ -19,7 +20,7 @@ export default class Database {
       type: "sqlite",
       database: "database.sqlite3",
       synchronize: true,
-      entities: [WalletModel, BlockModel]
+      entities: [WalletModel, BlockModel, Authenticate]
     });
     await Database.instance.initialize();
     return Database.instance;

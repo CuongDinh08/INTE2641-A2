@@ -1,32 +1,53 @@
 import { config } from "dotenv";
+import express from "express";
+import path from "path";
+import walletRouter from "./controllers/wallets";
+import blockRouter from "./controllers/blocks";
+import synchronizeRouter from "./controllers/synchronize";
 import Database from "./core/database";
+import loggingMiddleware from "./middlewares/logging";
 import BlockModel from "./models/block";
 import WalletModel from "./models/wallet";
-import Validator from "./core/validator";
+import fs from "fs";
 
 (async () => {
   // Load environment variables from .env file
-  config({ path: ".env", override: true });
+  config({ path: ".env", override: true, quiet: true });
 
-  // Connect to the database
+  // Connect to database
   const database = await Database.getInstance();
 
-  // Check if the blockchain is initialized
-  const count = await database.manager.count(BlockModel);
-  // If the blockchain is not initialized, create the genesis block
-  if (count === 0) {
-    const genesisData = await WalletModel.createWallet(0.5);
-    console.log(`Genesis wallet created with address: ${genesisData.wallet.address}`);
-    console.log(`Private key of genesis wallet:\n ${genesisData.privateKey}`);
+  // Check if there is any block
+  if ((await database.manager.count(BlockModel)) === 0) {
+    // Create the genesis wallet
+    const { privateKey, wallet } = await WalletModel.createWallet(1);
 
-    await (await BlockModel.create(genesisData.wallet, genesisData.wallet, 0.5)).registerGenesisBlock();
+    // Save the private key into genesisPrivKey.pem file
+    fs.writeFileSync("genesisPrivKey.pem", privateKey);
 
-    const wallet1 = await WalletModel.createWallet(100);
-    const wallet2 = await WalletModel.createWallet(100);
-
-    (await BlockModel.create(wallet1.wallet, wallet2.wallet, 90)).register();
-    (await BlockModel.create(wallet1.wallet, wallet2.wallet, 20)).register();
+    // Generate genesis block
+    await (await BlockModel.create(wallet, wallet, 1)).registerGenesisBlock();
   }
 
-  await Validator.validateBlockchain();
+  const server = express();
+  server.use(loggingMiddleware);
+  server.use(express.json());
+  server.use(express.urlencoded({ extended: true }));
+
+  // Serve static files from public directory
+  server.use(express.static(path.join(__dirname, "../public")));
+
+  // API Routes
+  server.use("/api/wallets", walletRouter);
+  server.use("/api/blocks", blockRouter);
+  server.use("/api/synchronize", synchronizeRouter);
+
+  // Serve index.html for root route
+  server.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../public/index.html"));
+  });
+
+  server.listen(process.env.API_PORT || 3050, () => {
+    console.log(`Server is running on port ${process.env.API_PORT || 3050}...`);
+  });
 })();

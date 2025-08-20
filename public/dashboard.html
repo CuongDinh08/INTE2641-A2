@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Wallet - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="gradient-bg-dark min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="glass-card-dark p-4 mb-6">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-wallet text-3xl text-blue-400"></i>
+                <h1 class="text-2xl font-bold text-white">Blockchain Wallet</h1>
+            </div>
+            <button id="logout-btn" class="btn-secondary">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4">
+        <!-- Dashboard Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6">
+            <button class="section-tab active" data-section="wallet">
+                <i class="fas fa-wallet mr-2"></i>Wallet
+            </button>
+            <button class="section-tab" data-section="send">
+                <i class="fas fa-paper-plane mr-2"></i>Send Coins
+            </button>
+            <button class="section-tab" data-section="explorer">
+                <i class="fas fa-cubes mr-2"></i>Block Explorer
+            </button>
+            <button class="section-tab" data-section="sync">
+                <i class="fas fa-sync mr-2"></i>Synchronize
+            </button>
+        </div>
+
+        <!-- Wallet Section -->
+        <div id="wallet-section" class="dashboard-section">
+            <div class="glass-card-dark p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-white">
+                        <i class="fas fa-wallet mr-3 text-blue-400"></i>My Wallet
+                    </h2>
+                    <button id="refresh-wallet-btn" class="btn-secondary">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-300 text-sm font-medium mb-2">Wallet Address</label>
+                            <div class="wallet-address-display p-3 bg-gray-800/50 rounded-lg border border-gray-600">
+                                <span id="wallet-address" class="text-white font-mono text-sm break-all cursor-pointer hover:text-blue-400 transition-colors">
+                                    Loading...
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 text-sm font-medium mb-2">Current Balance</label>
+                            <div class="balance-display p-4 bg-gradient-to-r from-green-500/20 to-blue-500/20 rounded-lg border border-green-400/30">
+                                <span id="wallet-balance" class="text-2xl font-bold text-white">
+                                    Loading...
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-coins text-6xl text-yellow-400 mb-4 animate-pulse"></i>
+                            <p class="text-gray-300">Your digital wallet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Send Coins Section -->
+        <div id="send-section" class="dashboard-section hidden">
+            <div class="glass-card-dark p-6 mb-6">
+                <h2 class="text-2xl font-bold text-white mb-6">
+                    <i class="fas fa-paper-plane mr-3 text-green-400"></i>Send Coins
+                </h2>
+                
+                <form class="space-y-6">
+                    <div>
+                        <label for="recipient-address" class="block text-gray-300 text-sm font-medium mb-2">
+                            Recipient Address
+                        </label>
+                        <input
+                            type="text"
+                            id="recipient-address"
+                            class="input-dark w-full"
+                            placeholder="Enter wallet address..."
+                            required
+                        >
+                    </div>
+                    
+                    <div>
+                        <label for="amount" class="block text-gray-300 text-sm font-medium mb-2">
+                            Amount
+                        </label>
+                        <input
+                            type="number"
+                            id="amount"
+                            class="input-dark w-full"
+                            placeholder="Enter amount..."
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+                    
+                    <button type="button" id="send-btn" class="btn-primary w-full">
+                        <i class="fas fa-paper-plane mr-2"></i>Send Transaction
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Block Explorer Section -->
+        <div id="explorer-section" class="dashboard-section hidden">
+            <div class="glass-card-dark p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white">
+                        <i class="fas fa-cubes mr-3 text-purple-400"></i>Block Explorer
+                    </h2>
+                    <button id="refresh-blocks-btn" class="btn-secondary">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh Blocks
+                    </button>
+                </div>
+                
+                <div id="blocks-container" class="space-y-4">
+                    <div class="text-center py-12 text-gray-400">
+                        <i class="fas fa-cubes text-6xl mb-4 opacity-50"></i>
+                        <p class="text-xl mb-2">Loading blocks...</p>
+                        <p>Please wait while we fetch blockchain data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Synchronize Section -->
+        <div id="sync-section" class="dashboard-section hidden">
+            <div class="glass-card-dark p-6 mb-6">
+                <h2 class="text-2xl font-bold text-white mb-6">
+                    <i class="fas fa-sync mr-3 text-blue-400"></i>Blockchain Synchronization
+                </h2>
+                
+                <div class="text-center space-y-6">
+                    <div class="max-w-md mx-auto">
+                        <i class="fas fa-network-wired text-8xl text-blue-400 mb-6 animate-pulse"></i>
+                        <p class="text-gray-300 mb-6">
+                            Synchronize your local blockchain with the network to get the latest blocks and transactions.
+                        </p>
+                    </div>
+                    
+                    <button id="sync-btn" class="btn-primary">
+                        <i class="fas fa-sync-alt mr-2"></i>Start Synchronization
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Scripts -->
+    <script src="/js/utils.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

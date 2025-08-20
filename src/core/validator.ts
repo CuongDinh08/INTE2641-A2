@@ -76,7 +76,8 @@ export default class Validator {
     const database = await Database.getInstance();
 
     // Get the latest transaction from the database
-    const latestBlock = (await database.manager.find(BlockModel, { order: { timestamp: "DESC" }, relations: {} })).at(0);
+    const blocks = await database.manager.find(BlockModel, { order: { timestamp: "DESC" }, relations: {} });
+    const latestBlock = blocks[0];
     // Validate the whole blockchain starting from the latest block up to the genesis block
     this.validateBlock(latestBlock!);
 

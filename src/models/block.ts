@@ -9,7 +9,7 @@ function getDifficulty() {
   return parseInt(process.env.DIFFICULTY || "2"); // Difficulty level for proof of work
 }
 
-class BlockManager {
+export class BlockManager {
   static pendingBlocks: BlockModel[] = [];
 
   /**
@@ -92,7 +92,8 @@ export default class BlockModel {
    */
   public async getLatestTransaction() {
     const database = await Database.getInstance();
-    return (await database.manager.find(BlockModel, { order: { timestamp: "DESC" } })).at(0);
+    const blocks = await database.manager.find(BlockModel, { order: { timestamp: "DESC" } });
+    return blocks[0];
   }
 
   /**
@@ -105,6 +106,7 @@ export default class BlockModel {
       receiverWalletAddress: this.receiverWallet.address,
       amount: this.amount,
       previousBlockHash: this.previousBlockHash,
+      currentBlockHash: this.currentBlockHash,
       merkleRoot: this.merkleRoot,
       timestamp: this.timestamp,
       nonce: this.nonce,

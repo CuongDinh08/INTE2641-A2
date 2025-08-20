@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "npx nodemon",
     "build": "rimraf ./dist && tsc && tsc-alias",
-    "start": "node dist/mainWSGateway.js",
+    "start": "node dist/main.js",
     "lint": "rimraf ./dist && eslint .",
     "lint:fix": "rimraf ./dist && eslint .",
     "prettier": "prettier --check .",
@@ -44,7 +44,13 @@
     "typescript-eslint": "^8.40.0"
   },
   "dependencies": {
+    "@types/express": "^5.0.3",
+    "@types/multer": "^2.0.0",
+    "@types/on-finished": "^2.3.5",
     "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "on-finished": "^2.4.1",
     "sqlite3": "^5.1.7",
     "typeorm": "^0.3.26",
     "uuid": "^11.1.0"
