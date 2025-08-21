@@ -1,0 +1,319 @@
+/* WebSocket and Real-time UI Enhancements */
+
+/* Toast notifications */
+.toast {
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  color: white;
+  font-weight: 500;
+  min-width: 300px;
+  max-width: 500px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.toast:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Mining status indicator */
+#mining-status {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  border: 1px solid #60a5fa;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  animation: mining-pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes mining-pulse {
+  0% {
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  }
+  100% {
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+  }
+}
+
+/* Activity feed styling */
+#activity-feed {
+  background: rgba(17, 24, 39, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+#activity-list {
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 #1f2937;
+}
+
+#activity-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+#activity-list::-webkit-scrollbar-track {
+  background: #1f2937;
+  border-radius: 3px;
+}
+
+#activity-list::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
+
+#activity-list::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* Status indicators */
+#ws-status {
+  transition: all 0.3s ease;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#node-mode {
+  transition: all 0.3s ease;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+#node-mode::before {
+  content: '●';
+  margin-right: 4px;
+  animation: status-blink 2s ease-in-out infinite;
+}
+
+@keyframes status-blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0.3;
+  }
+}
+
+/* Mining progress animation */
+#mining-progress {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  color: #fbbf24;
+  animation: nonce-counter 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes nonce-counter {
+  0% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+  }
+}
+
+/* Notification Container */
+#notification-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  max-width: 400px;
+}
+
+.notification {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 10px;
+  padding: 16px;
+  border-left: 4px solid;
+  animation: slideIn 0.3s ease-out;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notification-success {
+  border-left-color: #28a745;
+  background-color: #d4edda;
+}
+
+.notification-info {
+  border-left-color: #17a2b8;
+  background-color: #d1ecf1;
+}
+
+.notification-error {
+  border-left-color: #dc3545;
+  background-color: #f8d7da;
+}
+
+.notification-message {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.notification-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  margin-left: 10px;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-close:hover {
+  opacity: 0.7;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Block Status Indicators */
+.block-item {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+.block-item[data-status="created"] {
+  border-left: 4px solid #ffc107;
+  background-color: #fff3cd;
+}
+
+.block-item[data-status="mining"] {
+  border-left: 4px solid #17a2b8;
+  background-color: #d1ecf1;
+  animation: pulse 2s infinite;
+}
+
+.block-item[data-status="mined"] {
+  border-left: 4px solid #28a745;
+  background-color: #d4edda;
+}
+
+.block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.block-id {
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.block-status {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.status-created {
+  background-color: #ffc107;
+  color: #856404;
+}
+
+.status-mining {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.status-mined {
+  background-color: #28a745;
+  color: white;
+}
+
+.block-details {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.block-details > div {
+  margin-bottom: 4px;
+}
+
+.mining-progress {
+  margin-top: 8px;
+  padding: 8px;
+  background-color: rgba(23, 162, 184, 0.1);
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(23, 162, 184, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(23, 162, 184, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(23, 162, 184, 0);
+  }
+}
+
+/* WebSocket Connection Status in Header */
+.header-ws-status {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.header-ws-status::before {
+  content: "WebSocket: ";
+  font-weight: normal;
+}
+
+/* Real-time Updates Badge */
+.realtime-badge {
+  background: linear-gradient(45deg, #28a745, #20c997);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 10px;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(40, 167, 69, 0.8);
+  }
+}

@@ -4,6 +4,15 @@ import WalletModel from "./wallet";
 import { Column, Entity, ManyToOne, PrimaryColumn } from "typeorm";
 import Database from "../core/database";
 import MerkleTree, { Transaction } from "../core/merkle";
+import WebSocketManager from "../core/websocket";
+
+// Add these for master-slave functionality
+let NodeSynchronizer: any;
+try {
+  NodeSynchronizer = require("../core/node-sync").default;
+} catch {
+  // NodeSynchronizer might not be available during compilation
+}
 
 function getDifficulty() {
   return parseInt(process.env.DIFFICULTY || "2"); // Difficulty level for proof of work
@@ -11,12 +20,14 @@ function getDifficulty() {
 
 export class BlockManager {
   static pendingBlocks: BlockModel[] = [];
+  static miningProcesses: Map<string, boolean> = new Map(); // Track mining processes across nodes
 
   /**
    * This method adds a block to the pending blocks list.
    */
   static addPendingBlock(block: BlockModel) {
     this.pendingBlocks.push(block);
+    this.miningProcesses.set(block.blockID, true);
   }
 
   /**
@@ -32,6 +43,22 @@ export class BlockManager {
   static removePendingBlock(block: BlockModel) {
     const index = this.pendingBlocks.indexOf(block);
     if (index > -1) this.pendingBlocks.splice(index, 1); // If found then remove it
+    this.miningProcesses.delete(block.blockID);
+  }
+
+  /**
+   * Stop mining for a specific block (when another node finds the nonce)
+   */
+  static stopMining(blockID: string) {
+    this.miningProcesses.set(blockID, false);
+    console.log(`⛏️ Stopped mining for block ${blockID} - nonce found by another node`);
+  }
+
+  /**
+   * Check if mining should continue for a block
+   */
+  static shouldContinueMining(blockID: string): boolean {
+    return this.miningProcesses.get(blockID) !== false;
   }
 
   /**
@@ -145,6 +172,10 @@ export default class BlockModel {
     // Calculate Merkle root for the transaction
     block.calculateMerkleRoot();
 
+    // Notify WebSocket clients that a new block has been created
+    const wsManager = WebSocketManager.getInstance();
+    wsManager.notifyBlockCreated(block);
+
     return block;
   }
 
@@ -225,18 +256,46 @@ export default class BlockModel {
    * and saves the block to the database.
    * It also updates the sender and receiver wallets' balances accordingly.
    * The block is added to the pending blocks list before starting the proof of work process.
+   * In master-slave mode, all nodes participate in mining and coordinate when a nonce is found.
    */
   public async register() {
+    const wsManager = WebSocketManager.getInstance();
+
     // Add the block to the pending blocks list
     BlockManager.addPendingBlock(this);
+
+    // Notify that mining has started
+    wsManager.notifyMiningStarted(this);
 
     // Start the proof of work process
     await this.mine();
 
     // Increment the nonce until the current block hash meets the difficulty requirement
+    let miningIterations = 0;
+    const progressReportInterval = 10000; // Report progress every 10k nonces
+
     while (!this.currentBlockHash.startsWith("0".repeat(getDifficulty()))) {
+      // Check if mining should continue (for master-slave coordination)
+      if (!BlockManager.shouldContinueMining(this.blockID)) {
+        console.log(`⛏️ Mining stopped for block ${this.blockID} - nonce found by another node`);
+        return null; // Return null to indicate this node didn't complete mining
+      }
+
       await this.mine(this.nonce + 1);
+
+      // Optionally notify mining progress every progressReportInterval iterations
+      miningIterations++;
+      if (miningIterations % progressReportInterval === 0) {
+        wsManager.notifyMiningProgress(this, this.nonce, this.currentBlockHash);
+      }
     }
+
+    // Nonce found! Notify all nodes immediately
+    console.log(`🎯 Nonce found! Block ${this.blockID} mined with nonce: ${this.nonce}`);
+    wsManager.notifyNonceFound(this);
+
+    // Stop mining on all nodes for this block
+    BlockManager.stopMining(this.blockID);
 
     const database = await Database.getInstance();
 
@@ -258,6 +317,10 @@ export default class BlockModel {
     // Update the receiver wallet's balance
     this.receiverWallet.balance += this.amount;
     await database.manager.save(this.receiverWallet);
+
+    // Notify WebSocket clients that the block has been successfully mined
+    wsManager.notifyBlockMined(this);
+    wsManager.notifyMiningCompleted(this);
 
     return this;
   }
@@ -284,6 +347,11 @@ export default class BlockModel {
    * The genesis block is a special block that serves as the first block in the blockchain.
    */
   public async registerGenesisBlock() {
+    const wsManager = WebSocketManager.getInstance();
+
+    // Notify that genesis block mining has started
+    wsManager.notifyMiningStarted(this);
+
     // Start the proof of work process for the genesis block
     this.mineGenesisBlock();
 
@@ -296,6 +364,9 @@ export default class BlockModel {
 
     // Once the nonce is found, save the genesis block to the database
     await database.manager.save(this);
+
+    // Notify WebSocket clients that the genesis block has been successfully mined
+    wsManager.notifyBlockMined(this);
 
     return this;
   }

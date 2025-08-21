@@ -1,6 +1,7 @@
 import { config } from "dotenv";
 import express from "express";
 import path from "path";
+import http from "http";
 import walletRouter from "./controllers/wallets";
 import blockRouter from "./controllers/blocks";
 import synchronizeRouter from "./controllers/synchronize";
@@ -8,6 +9,8 @@ import Database from "./core/database";
 import loggingMiddleware from "./middlewares/logging";
 import BlockModel from "./models/block";
 import WalletModel from "./models/wallet";
+import WebSocketManager from "./core/websocket";
+import NodeSynchronizer from "./core/node-sync";
 import fs from "fs";
 
 (async () => {
@@ -83,7 +86,7 @@ import fs from "fs";
     });
 
     // Add error handling middleware
-    server.use((error: any, req: any, res: any, next: any) => {
+    server.use((error: any, req: any, res: any, _next: any) => {
       console.error("Express error:", error);
       res.status(500).json({ error: "Internal server error" });
     });
@@ -91,9 +94,28 @@ import fs from "fs";
     const port = process.env.API_PORT || 3050;
     console.log(`🚀 Starting server on port ${port}...`);
 
-    const serverInstance = server.listen(port, () => {
+    // Create HTTP server for WebSocket integration
+    const httpServer = http.createServer(server);
+
+    // Initialize WebSocket Manager
+    const wsManager = WebSocketManager.getInstance();
+    wsManager.initialize(httpServer);
+
+    // Initialize Node Synchronizer for master-slave functionality
+    console.log("🔄 Initializing node synchronization...");
+    const nodeSynchronizer = NodeSynchronizer.getInstance();
+    await nodeSynchronizer.initialize();
+
+    const serverInstance = httpServer.listen(port, () => {
       console.log(`✅ Server is running on port ${port}...`);
       console.log(`🌐 Access the application at: http://localhost:${port}`);
+      console.log(`🔌 WebSocket server is running on ws://localhost:${port}`);
+
+      const nodeInfo = wsManager.getNodeInfo();
+      console.log(`📡 Node mode: ${nodeInfo.mode}`);
+      if (nodeInfo.masterHost) {
+        console.log(`🎯 Master host: ${nodeInfo.masterHost}`);
+      }
     });
 
     // Handle server errors
@@ -104,6 +126,7 @@ import fs from "fs";
     // Handle graceful shutdown
     process.on("SIGTERM", () => {
       console.log("🛑 SIGTERM received, shutting down gracefully...");
+      wsManager.close();
       serverInstance.close(() => {
         console.log("✅ Server closed");
         process.exit(0);
@@ -112,6 +135,7 @@ import fs from "fs";
 
     process.on("SIGINT", () => {
       console.log("🛑 SIGINT received, shutting down gracefully...");
+      wsManager.close();
       serverInstance.close(() => {
         console.log("✅ Server closed");
         process.exit(0);

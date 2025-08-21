@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/websocket.css">
 </head>
 <body class="gradient-bg-dark min-h-screen">
     <!-- Navigation Header -->
@@ -15,6 +16,11 @@
             <div class="flex items-center space-x-4">
                 <i class="fas fa-wallet text-3xl text-blue-400"></i>
                 <h1 class="text-2xl font-bold text-white">Blockchain Wallet</h1>
+                <div class="flex items-center space-x-2">
+                    <span id="ws-status" class="px-2 py-1 rounded text-xs font-bold bg-yellow-500 text-black">Connecting...</span>
+                    <span id="node-mode" class="px-2 py-1 rounded text-xs font-bold bg-blue-500 text-white">MASTER</span>
+                    <span class="px-2 py-1 rounded text-xs font-bold bg-green-500 text-white animate-pulse">LIVE</span>
+                </div>
             </div>
             <button id="logout-btn" class="btn-secondary">
                 <i class="fas fa-sign-out-alt mr-2"></i>Logout
@@ -23,6 +29,36 @@
     </nav>
 
     <div class="container mx-auto px-4">
+        <!-- Real-time Status Bar -->
+        <div id="mining-status" class="glass-card-dark p-4 mb-6 hidden">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-hammer text-yellow-400 animate-spin"></i>
+                    <span class="text-white font-bold">Mining in Progress...</span>
+                    <span id="mining-progress" class="text-gray-300">Checking nonce: 0</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-300">Block:</span>
+                    <!-- <span id="mining-block-id" class="text-blue-400 font-mono">N/A</span> -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Activity Feed -->
+        <div id="activity-feed" class="glass-card-dark p-4 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">
+                    <i class="fas fa-broadcast-tower mr-2 text-green-400"></i>Network Activity
+                </h3>
+                <button id="clear-activity" class="text-gray-400 hover:text-white text-sm">
+                    <i class="fas fa-trash mr-1"></i>Clear
+                </button>
+            </div>
+            <div id="activity-list" class="space-y-2 max-h-32 overflow-y-auto">
+                <div class="text-gray-400 text-sm">Waiting for network activity...</div>
+            </div>
+        </div>
+
         <!-- Dashboard Tabs -->
         <div class="flex flex-wrap gap-2 mb-6">
             <button class="section-tab active" data-section="wallet">
@@ -176,5 +212,6 @@
     <!-- Scripts -->
     <script src="/js/utils.js"></script>
     <script src="/js/dashboard.js"></script>
+    <script src="/js/websocket.js"></script>
 </body>
 </html>
