@@ -21,6 +21,7 @@ async function synchronize(request: Request, response: Response) {
     });
   } catch (error) {
     console.error("Error synchronizing:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while synchronizing.");
   }
 }

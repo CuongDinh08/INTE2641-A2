@@ -41,6 +41,7 @@ async function createWallet(request: Request, response: Response) {
     return sendResponse(response, 201, responseData);
   } catch (error) {
     console.error("Error creating wallet:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while creating wallet.");
   }
 }
@@ -96,11 +97,12 @@ async function authenticateWallet(request: Request, response: Response) {
     if (!authenticate) {
       authenticate = new Authenticate();
       authenticate.wallet = wallet;
-      database.manager.save(authenticate);
+      await database.manager.save(authenticate);
     }
     return sendResponse(response, 200, authenticate.toJSON());
   } catch (error) {
     console.error("Authentication error:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error during authentication.");
   }
 }
@@ -121,6 +123,7 @@ async function getSpecificWallet(request: Request, response: Response) {
     return sendResponse(response, 200, wallet.toJSON());
   } catch (error) {
     console.error("Error fetching wallet:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while fetching wallet.");
   }
 }
@@ -136,6 +139,7 @@ async function getAllWallets(request: Request, response: Response) {
     );
   } catch (error) {
     console.error("Error fetching wallets:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while fetching wallets.");
   }
 }

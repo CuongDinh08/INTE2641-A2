@@ -4,7 +4,7 @@
   "description": "Assignment 2 of blochchain technology fundamental class",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "npx nodemon",
+    "dev": "npx tsx ./src/main.ts",
     "build": "rimraf ./dist && tsc && tsc-alias",
     "start": "node dist/main.js",
     "lint": "rimraf ./dist && eslint .",

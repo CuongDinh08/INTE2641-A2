@@ -42,6 +42,19 @@
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
 
+/* Block Information Labels */
+.block-info-label {
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    margin-right: 0.5rem;
+}
+
+.block-info-value {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    word-break: break-all;
+    color: rgb(209, 213, 219);
+}
+
 /* Transaction Cards */
 .transaction-card {
     background: rgba(5, 5, 5, 0.6);
@@ -54,6 +67,35 @@
 .transaction-card:hover {
     background: rgba(10, 10, 10, 0.8);
     border-color: rgba(34, 197, 94, 0.4);
+}
+
+/* Validation Badges */
+.validation-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.validation-badge.valid {
+    background: rgba(34, 197, 94, 0.2);
+    color: rgb(34, 197, 94);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.validation-badge.invalid {
+    background: rgba(239, 68, 68, 0.2);
+    color: rgb(239, 68, 68);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.validation-badge.validating {
+    background: rgba(59, 130, 246, 0.2);
+    color: rgb(59, 130, 246);
+    border: 1px solid rgba(59, 130, 246, 0.3);
 }
 
 /* Dark Theme Buttons */

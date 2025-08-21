@@ -43,9 +43,10 @@ function setupEventListeners() {
 }
 
 async function loadDashboardData() {
-  await Promise.all([loadWalletData(), loadBlocks()]);
+  await loadWalletData();
+  // Load blocks separately to avoid blocking wallet data
+  loadBlocks();
 }
-
 async function loadWalletData() {
   const walletAddress = getWalletAddress();
 
@@ -126,11 +127,11 @@ async function handleSendCoins() {
     // Call your /api/blocks POST endpoint for creating transactions
     const result = await apiRequest("/api/blocks", {
       method: "POST",
-      headers: { Authorization: `Bearer ${authToken}` },
-      body: JSON.stringify({
+      headers: { Authorization: `Bearer ${authToken}`, "Content-Type": "application/json" },
+      body: {
         receiveAddress: recipient,
         amount: amount
-      })
+      }
     });
 
     if (result.success) {
@@ -162,7 +163,7 @@ async function loadBlocks() {
 
     if (result.success && result.data) {
       currentBlocks = result.data;
-      updateBlocksUI(result.data.data);
+      await updateBlocksUI(result.data.data);
     } else {
       showToast(result.error || "Failed to load blocks", "error");
     }
@@ -172,7 +173,26 @@ async function loadBlocks() {
   }
 }
 
-function updateBlocksUI(blocks) {
+async function validateBlock(blockID) {
+  try {
+    // Call your /api/blocks/:blockID/validate endpoint
+    const response = await fetch(`/api/blocks/${blockID}/validate`);
+
+    // If status 200, block is valid; otherwise invalid
+    return {
+      isValid: response.status === 200,
+      status: response.status
+    };
+  } catch (error) {
+    console.error(`Validation error for block ${blockID}:`, error);
+    return {
+      isValid: false,
+      status: "error"
+    };
+  }
+}
+
+async function updateBlocksUI(blocks) {
   const container = document.getElementById("blocks-container");
   if (!container) return;
 
@@ -184,38 +204,95 @@ function updateBlocksUI(blocks) {
       return timeB - timeA;
     });
 
-    container.innerHTML = sortedBlocks
-      .map(
-        (block) => `
-            <div class="block-card">
-                <div class="flex justify-between items-start mb-4">
-                    <div>
-                        <h3 class="text-xl font-bold text-white mb-2">
-                            Block ${block.index !== undefined ? `#${block.index}` : ""}
-                        </h3>
-                        <p class="text-sm text-gray-400 font-mono">ID: ${block.blockID || "N/A"}</p>
-                        <p class="text-sm text-gray-400 font-mono">Hash: ${formatAddress(block.currentBlockHash || "N/A")}</p>
-                        <p class="text-sm text-gray-400 font-mono">Previous: ${formatAddress(block.previousBlockHash || "N/A")}</p>
+    // Show loading state while validating
+    container.innerHTML = `
+      <div class="text-center py-12 text-gray-400">
+        <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+        <p class="text-xl mb-2">Validating blocks...</p>
+        <p>Please wait while we validate each block</p>
+      </div>
+    `;
+
+    // Validate all blocks and build the UI
+    const blockElements = await Promise.all(
+      sortedBlocks.map(async (block) => {
+        const validation = await validateBlock(block.blockID);
+
+        const validationBadge = validation.isValid
+          ? `<span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">
+             <i class="fas fa-check-circle mr-1"></i>Valid
+           </span>`
+          : `<span class="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm">
+             <i class="fas fa-times-circle mr-1"></i>Invalid
+           </span>`;
+
+        return `
+        <div class="block-card">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex-1">
+                    <h3 class="text-xl font-bold text-white mb-3">
+                        Block ${block.index !== undefined ? `#${block.index}` : ""}
+                    </h3>
+                    
+                    <div class="space-y-2 mb-3">
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-blue-300">ID:</span> 
+                            <span class="text-gray-300">${block.blockID || "N/A"}</span>
+                        </p>
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-purple-300">Hash:</span> 
+                            <span class="text-gray-300">${block.currentBlockHash || "N/A"}</span>
+                        </p>
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-indigo-300">Previous:</span> 
+                            <span class="text-gray-300">${block.previousBlockHash || "N/A"}</span>
+                        </p>
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-cyan-300">Merkle:</span> 
+                            <span class="text-gray-300">${block.merkleRoot || "N/A"}</span>
+                        </p>
                     </div>
-                    <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">
-                        Valid
-                    </span>
+                    
+                    <div class="space-y-2">
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-green-300">Sender:</span> 
+                            <span class="text-gray-300">${block.senderWalletAddress || "N/A"}</span>
+                        </p>
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-yellow-300">Recipient:</span> 
+                            <span class="text-gray-300">${block.receiverWalletAddress || "N/A"}</span>
+                        </p>
+                        <p class="text-sm font-mono">
+                            <span class="font-bold text-orange-300">Amount:</span> 
+                            <span class="text-white font-semibold">${formatCurrency(block.amount || 0)} coins</span>
+                        </p>
+                    </div>
                 </div>
-                
-                <div class="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <p class="text-gray-400 text-sm">Timestamp</p>
-                        <p class="text-white">${formatTimestamp(block.timestamp || new Date())}</p>
-                    </div>
-                    <div>
-                        <p class="text-gray-400 text-sm">Nonce</p>
-                        <p class="text-white">${block.nonce || 0}</p>
-                    </div>
+                <div class="ml-4">
+                    ${validationBadge}
                 </div>
             </div>
-        `
-      )
-      .join("");
+            
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <p class="font-bold text-gray-300 text-sm">Timestamp</p>
+                    <p class="text-white">${formatTimestamp(block.timestamp || new Date())}</p>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-300 text-sm">Nonce</p>
+                    <p class="text-white">${block.nonce || 0}</p>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-300 text-sm">Difficult</p>
+                    <p class="text-white">${block.difficulty || "N/A"}</p>
+                </div>
+            </div>
+        </div>
+      `;
+      })
+    );
+
+    container.innerHTML = blockElements.join("");
   } else {
     container.innerHTML = `
             <div class="text-center py-12 text-gray-400">

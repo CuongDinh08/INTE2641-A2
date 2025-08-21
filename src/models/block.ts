@@ -185,7 +185,16 @@ export default class BlockModel {
    * This method is called during the mining process to update the current block hash.
    */
   public calculateBlockHash() {
-    return sha256(this.toString());
+    const data = {
+      senderWallet: this.senderWallet.address,
+      receiverWallet: this.receiverWallet.address,
+      amount: this.amount,
+      previousBlockHash: this.previousBlockHash,
+      timestamp: this.timestamp,
+      nonce: this.nonce,
+      difficulty: this.difficulty
+    };
+    return sha256(JSON.stringify(data));
   }
 
   /**

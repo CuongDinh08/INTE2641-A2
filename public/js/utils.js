@@ -26,23 +26,57 @@ function showToast(message, type = "info") {
 }
 
 // API request helper with proper error handling
-async function apiRequest(endpoint, options = {}, body = {}) {
+async function apiRequest(endpoint, options = {}) {
   try {
     const url = `${API_BASE}${endpoint}`;
-    const config = {
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers
-      },
-      ...options
+
+    // Handle body serialization
+    let body = options.body;
+    const headers = {
+      ...options.headers
     };
 
-    const response = await fetch(url, config, body ? JSON.stringify(body) : undefined);
+    // If body is an object and not FormData, stringify it and set content-type
+    if (body && typeof body === "object" && !(body instanceof FormData)) {
+      body = JSON.stringify(body);
+      headers["Content-Type"] = "application/json";
+    }
+
+    // Don't set Content-Type for FormData (let browser set it with boundary)
+    if (!(body instanceof FormData) && !headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    const config = {
+      method: options.method || "GET",
+      headers,
+      ...options,
+      body
+    };
+
+    console.log("API Request Debug:", {
+      url,
+      method: config.method,
+      headers: config.headers,
+      bodyType: typeof config.body,
+      bodyContent: config.body
+    });
+
+    const response = await fetch(url, config);
+
+    // Log response for debugging
+    console.log("API Response Debug:", {
+      status: response.status,
+      statusText: response.statusText,
+      headers: Object.fromEntries(response.headers.entries())
+    });
+
     const data = await response.json();
 
     if (response.ok) {
       return { success: true, data };
     } else {
+      console.error("API Error Response:", data);
       return { success: false, error: data.error || data.message || "Request failed" };
     }
   } catch (error) {

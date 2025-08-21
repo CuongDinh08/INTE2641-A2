@@ -4,6 +4,7 @@ import BlockModel from "../models/block";
 import sendResponse from "../core/response";
 import Authenticate from "../models/authenticate";
 import WalletModel from "../models/wallet";
+import Validator from "../core/validator";
 
 async function getAllBlocks(request: Request, response: Response) {
   try {
@@ -17,6 +18,7 @@ async function getAllBlocks(request: Request, response: Response) {
     );
   } catch (error) {
     console.error("Error fetching blocks:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while fetching blocks.");
   }
 }
@@ -36,6 +38,7 @@ async function getSpecificBlock(request: Request, response: Response) {
     return sendResponse(response, 200, block.toJSON());
   } catch (error) {
     console.error("Error fetching block:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while fetching block.");
   }
 }
@@ -86,12 +89,41 @@ async function createBlock(request: Request, response: Response) {
     return sendResponse(response, 201, { message: "Transaction is created and registering into blockchain." });
   } catch (error) {
     console.error("Error creating block:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
     return sendResponse(response, 500, undefined, "Internal server error while creating block.");
+  }
+}
+
+async function validateBlock(request: Request, response: Response) {
+  // Get the blockID from the params
+  const blockID = request.params.blockID as string;
+
+  try {
+    const database = await Database.getInstance();
+    const block = await database.manager.findOne(BlockModel, { where: { blockID } });
+
+    if (!block) {
+      return sendResponse(response, 404, undefined, "Block not found.");
+    }
+
+    // Validate the block (e.g., check its structure, hash, etc.)
+    const isValid = Validator.validateBlock(block);
+
+    if (!isValid) {
+      return sendResponse(response, 400, undefined, "Invalid block.");
+    }
+
+    return sendResponse(response, 200, { message: "Block is valid." });
+  } catch (error) {
+    console.error("Error validating block:", error);
+    if (error instanceof Error) return sendResponse(response, 400, undefined, error.message);
+    return sendResponse(response, 500, undefined, "Internal server error while validating block.");
   }
 }
 
 const blockRouter = Router();
 blockRouter.get("/", getAllBlocks);
 blockRouter.get("/:blockID", getSpecificBlock);
+blockRouter.get("/:blockID/validate", validateBlock);
 blockRouter.post("/", createBlock);
 export default blockRouter;
